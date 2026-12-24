@@ -2,6 +2,12 @@
 
 Checked on **2026-12-24**.
 
+**Unpacked folders in this repo:**
+* `rewards-farmer/` — the farmer code (CLI + Docker), unpacked from `archives/rewards-farmer-Bilal18021802-main.tar.gz` (63 files, Oct 27, 2026). See `rewards-farmer/SOURCE_PROVENANCE.txt`.
+* `rewards-farmer-app/` — the Windows desktop app (includes the farmer in `src/`/`tests/` and the app in `app/`), unpacked from `archives/rewards-farmer-app-Glitxhhh-main.tar.gz` (516 files, v0.3.16, Dec 6, 2026). See `rewards-farmer-app/SOURCE_PROVENANCE.txt`.
+
+The Nov 28 commit-matched app archive (`rewards-farmer-app-20261128-4e9b9d0b.{zip,tar.gz}`) and all other downloaded archives remain compressed in `archives/`.
+
 ## Status of the originals
 
 | Repo | Status now |

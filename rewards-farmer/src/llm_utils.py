@@ -1,10 +1,11 @@
-import os
-import re
-from typing import Generator
 import logging
-import random
-import requests
 import os
+import random
+import re
+from collections.abc import Generator
+
+import requests
+
 from constants import REPO_ROOT
 
 logger = logging.getLogger(__name__)
@@ -40,12 +41,15 @@ USER_PROMPT_FOR_SEARCH_QUERY_CONTINUATION = """Generate the next search query.""
 
 MAX_EMPTY_RETRIES = 5
 
-DEFAULT_LLM_PROVIDER = os.getenv("LLM_PROVIDER", "local").strip().lower()
+DEFAULT_LLM_PROVIDER = "local"
+
+def _get_llm_provider() -> str:
+	return os.getenv("LLM_PROVIDER", DEFAULT_LLM_PROVIDER).strip().lower()
 
 def _get_llm_base_url() -> str:
-	if DEFAULT_LLM_PROVIDER in ("openrouter", "open-router"):
+	if _get_llm_provider() in ("openrouter", "open-router"):
 		return os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").strip().rstrip("/")
-	elif DEFAULT_LLM_PROVIDER in ("local", "ollama"):
+	elif _get_llm_provider() in ("local", "ollama"):
 		if base := os.getenv("LOCAL_LLM_BASE_URL", "").strip():
 			return base.rstrip("/")
 		host = os.getenv("OLLAMA_HOST", "localhost:11434").strip()
@@ -53,22 +57,22 @@ def _get_llm_base_url() -> str:
 			host = f"http://{host}"
 		return f"{host.rstrip('/')}/v1"
 
-	raise ValueError(f"Unsupported LLM_PROVIDER: {DEFAULT_LLM_PROVIDER}. Supported values are 'openrouter' and 'local'.")
+	raise ValueError(f"Unsupported LLM_PROVIDER: {_get_llm_provider()}. Supported values are 'openrouter' and 'local'.")
 
 def _get_llm_model() -> str:
-	if DEFAULT_LLM_PROVIDER in ("openrouter", "open-router"):
+	if _get_llm_provider() in ("openrouter", "open-router"):
 		return os.getenv("OPENROUTER_MODEL", "openrouter/free").strip()
-	elif DEFAULT_LLM_PROVIDER in ("local", "ollama"):
+	elif _get_llm_provider() in ("local", "ollama"):
 		return os.getenv("LOCAL_LLM_MODEL", "gemma4:cloud").strip()
 
-	raise ValueError(f"Unsupported LLM_PROVIDER: {DEFAULT_LLM_PROVIDER}. Supported values are 'openrouter' and 'local'.")
+	raise ValueError(f"Unsupported LLM_PROVIDER: {_get_llm_provider()}. Supported values are 'openrouter' and 'local'.")
 
 def _get_llm_headers() -> dict[str, str]:
 	headers = {
 		"Content-Type": "application/json",
 	}
 
-	if DEFAULT_LLM_PROVIDER in {"openrouter", "open-router"}:
+	if _get_llm_provider() in {"openrouter", "open-router"}:
 		api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
 		if not api_key:
 			raise RuntimeError("OPENROUTER_API_KEY is required when LLM_PROVIDER=openrouter")
@@ -122,7 +126,8 @@ def get_nonempty_llm_response(messages: list[dict[str, str]]) -> str:
 
 def get_search_query_from_task_description(task_description: str) -> str:
 	# compat
-	if "lyrics of your favorite song" in task_description.lower(): return "sweet caroline lyrics"
+	if "lyrics of your favorite song" in task_description.lower():
+		return "sweet caroline lyrics"
 
 	messages = [
 		{
@@ -184,10 +189,13 @@ def get_related_search_queries(seed_word: str, num_queries: int=20) -> Generator
 		yield f"{seed_word} {noun1} {noun2}".lower()
 
 
-NOUNS = [
-	noun.strip().lower() for noun in open(os.path.join(REPO_ROOT, "nouns.txt"), "r", encoding="utf-8").read().splitlines()
-	if len(noun.strip()) >= 3
-]
+# Read once at import, with a real `with` so the handle cannot outlive this
+# module (a bare open() here leaked a ResourceWarning on every test run).
+with open(os.path.join(REPO_ROOT, "nouns.txt"), encoding="utf-8") as _nouns_file:
+	NOUNS = [
+		noun.strip().lower() for noun in _nouns_file.read().splitlines()
+		if len(noun.strip()) >= 3
+	]
 
 
 def get_random_noun() -> str:

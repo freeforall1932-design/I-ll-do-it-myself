@@ -16,6 +16,9 @@ class FakeElement:
 		self.children = children or {}
 		self.displayed = displayed
 
+	def send_keys(self, *keys):
+		self.sent_keys = list(keys)
+
 	def get_dom_attribute(self, name):
 		return self.attributes.get(name)
 

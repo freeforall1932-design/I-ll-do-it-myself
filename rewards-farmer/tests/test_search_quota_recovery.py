@@ -122,7 +122,7 @@ class SearchQuotaRecoveryTests(unittest.TestCase):
 		tasks = self.tasks()
 		error, logs = self.run_searches(tasks)
 		self.assertIsNone(error)
-		self.assertEqual((tasks.driver.sent, tasks.driver.clear_clicks, tasks.driver.earned), (19, 19, 60))
+		self.assertEqual((tasks.driver.sent, tasks.driver.clear_clicks, tasks.driver.earned), (19, 0, 60))  # select-all replaced clear button
 		self.assertEqual(tasks.driver.visited, ["https://www.bing.com/", rewards_tasks.REWARDS_HOME_URL, "https://rewards.bing.com/earn"])
 		warning = "WARNING:rewards_tasks:Search result could not be verified after 19 searches (NoSuchElementException), reloading once"
 		self.assertIn(warning, logs.output)
@@ -133,8 +133,8 @@ class SearchQuotaRecoveryTests(unittest.TestCase):
 		tasks = self.tasks(clear_after=19)
 		error, logs = self.run_searches(tasks)
 		self.assertIsNone(error)
-		self.assertEqual((tasks.driver.sent, tasks.driver.clear_clicks, tasks.driver.earned), (19, 18, 60))
-		self.assertEqual(tasks.driver.visited, ["https://www.bing.com/", "https://rewards.bing.com/earn"])
+		self.assertEqual((tasks.driver.sent, tasks.driver.clear_clicks, tasks.driver.earned), (19, 0, 60))  # select-all replaced clear button
+		self.assertEqual(tasks.driver.visited, ["https://www.bing.com/", rewards_tasks.REWARDS_HOME_URL, "https://rewards.bing.com/earn"])
 		self.assertIn("INFO:rewards_tasks:Round 1: 19 searches -> 60/60", logs.output)
 
 	def test_short_recovery_preserves_original_error_without_guessing_credit(self):

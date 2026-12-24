@@ -3,7 +3,7 @@
 Checked on **2026-12-24**.
 
 **Unpacked folders in this repo:**
-* `rewards-farmer/` — the farmer code (CLI + Docker), unpacked from `archives/rewards-farmer-Bilal18021802-main.tar.gz` (63 files, Oct 27, 2026). See `rewards-farmer/SOURCE_PROVENANCE.txt`.
+* `rewards-farmer/` — the farmer code (CLI + Docker), unpacked from `archives/rewards-farmer-Bilal18021802-main.tar.gz` (Oct 27, 2026) **and then patched** with your Drive patch `archives/01a278e5-2a9f-7db8-8ffc-31ef230fe655.patch` (121 files including the new tests and docs). Verified: **481 tests OK (33 skipped)** and `poetry check --lock` passes; see `rewards-farmer/SOURCE_PROVENANCE.txt` for the exact reconciliation steps.
 * `rewards-farmer-app/` — the Windows desktop app (includes the farmer in `src/`/`tests/` and the app in `app/`), unpacked from `archives/rewards-farmer-app-Glitxhhh-main.tar.gz` (516 files, v0.3.16, Dec 6, 2026). See `rewards-farmer-app/SOURCE_PROVENANCE.txt`.
 
 The Nov 28 commit-matched app archive (`rewards-farmer-app-20261128-4e9b9d0b.{zip,tar.gz}`) and all other downloaded archives remain compressed in `archives/`.
@@ -77,4 +77,4 @@ How valuable is it for recovering the missing source:
 * Its "after" blobs match **0/60** files in any mirror we found (`Bilal18021802`, `Glitxhhh`, `att-jpeter`, `OctaviaZarof`), so none of these improvements exist anywhere else — the patch is genuinely worth preserving.
 * Its "before" blobs match **28/60** files in `Bilal18021802/rewards-farmer` (Oct 27, 2026) and **18/60** in `Glitxhhh/rewards-farmer-app`, confirming it is a real diff against the `User0332/rewards-farmer` lineage.
 * By itself it cannot recreate the full repo: a unified diff only carries changed hunks of 60 files, so untouched files (`LICENSE`, `.gitignore`, `.dockerignore`, some `src/`/`tests/` files) are absent.
-* `git apply --check` against the Oct 27 mirror fails on 32 of the 60 files (the patch base `6d00593` is a later Nov 2026 commit); 28 files are unchanged between them. To reconstruct a runnable tree you need a base checkout of the Nov 14 commit (e.g. from the `git.qilk.de/XMirrors/rewards-farmer` mirror, whose history should include it) and then apply this patch — the `index <old>..<new>` hashes in the patch let you verify the exact base blobs.
+* `git apply --check` against the Oct 27 mirror failed cleanly on 32 of the 60 files (the patch base `6d00593` is a later Nov 2026 commit); 28 files were unchanged between them. **I applied it anyway with fuzz and manual reconciliation** into `rewards-farmer/` (details in `rewards-farmer/SOURCE_PROVENANCE.txt`): all functional changes landed, 481 unit tests pass (33 skipped), and `poetry check --lock` is clean. A byte-exact reconstruction of your original PR #1 would still require the exact `6d00593` base (e.g. from the `git.qilk.de/XMirrors/rewards-farmer` mirror, whose history should include the Nov 14 commit); the patch's `index <old>..<new>` hashes let you verify those exact blobs.

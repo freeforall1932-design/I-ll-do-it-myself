@@ -1,0 +1,52 @@
+name: Windows tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # The full suite, not just the desktop utilities: the Windows-only code
+    # paths (msvcrt locking in run_lock, DPAPI staging in file_replace, the
+    # virtual-desktop helpers) are exactly the code most likely to break only
+    # on Windows, and green CI here previously covered one file of them.
+    # Tests that need a real browser stay skipped: REWARDS_BROWSER_TESTS is
+    # not set. If a platform-agnostic test ever proves flaky on this runner,
+    # scope the pattern back to the Windows-specific files
+    # (-p "test_desktop_utils.py" plus test_run_lock/test_file_replace/
+    # test_edge_startup) rather than dropping back to a single file.
+    name: Full test suite (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Poetry
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install poetry
+
+      - name: Install dependencies
+        shell: pwsh
+        run: poetry install --no-interaction
+
+      - name: Run unit tests
+        shell: pwsh
+        env:
+          USE_VIRTUAL_DESKTOP: "false"
+          SWITCH_BACK_TO_MAIN_DESKTOP: "false"
+        run: |
+          poetry run python -m unittest discover -s tests -v

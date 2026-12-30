@@ -76,8 +76,12 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: black-king-sequel-builds
-          path: |
-            builds/BlackKingSequel-web.zip
-            builds/BlackKingSequel-windows.zip
+          name: BlackKingSequel-web
+          path: builds/BlackKingSequel-web.zip
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlackKingSequel-windows
+          path: builds/BlackKingSequel-windows.zip
           retention-days: 30

@@ -5,6 +5,9 @@ name: shotgun-runtime
 
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/b1a05b53-i-ll-do-it-myself]
+    paths: ['.github/workflows/shotgun-runtime.yml']
 
 permissions:
   contents: read

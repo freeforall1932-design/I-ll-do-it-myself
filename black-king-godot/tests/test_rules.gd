@@ -28,6 +28,7 @@ func _initialize() -> void:
 	test_hud_touch_layout()
 	test_separate_saves()
 	test_trail_events_fit_board()
+	test_boss_checkpoints()
 	print("passed %d, failed %d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -299,3 +300,53 @@ func test_trail_events_fit_board() -> void:
 	_check(out_of_bounds == 0, "events stay inside the 12 columns (%d bad)" % out_of_bounds)
 	_check(cabin_opened, "stepping onto a cabin opens its pick panel")
 	_check(shop_seen, "Pawnbroker shops are placed on the trail")
+
+
+func test_boss_checkpoints() -> void:
+	# Forest Trail: a boss piece every BOSS_EVERY rows; clearing it pays a bonus. Classic has none.
+	seed(4242)
+	var r := BKRun.new("trail", "ak47")
+	var bosses_seen := 0
+	for i in 2000:
+		r.move = Vector2(0, 1)
+		if r.state == "pick":
+			r.choose(0)
+		elif r.state != "play":
+			r.close_panel()
+		r.update(0.05)
+		for e in r.enemies:
+			if e.get("boss", false):
+				bosses_seen += 1
+				break
+		if r.front >= 2 * BKRun.BOSS_EVERY:
+			break
+	_check(bosses_seen > 0, "trail spawns a checkpoint boss once the King passes row %d" % BKRun.BOSS_EVERY)
+	_check(r.next_boss > BKRun.BOSS_EVERY, "next checkpoint is scheduled after the first")
+	var boss: Dictionary = {}
+	for e in r.enemies:
+		if e.get("boss", false) and not e["dead"]:
+			boss = e
+			break
+	if boss.is_empty():
+		_check(false, "a live boss is available to clear")
+	else:
+		var before: float = r.points
+		var cleared: int = r.bosses_cleared
+		r._damage_enemy(boss, 999)
+		_check(r.bosses_cleared == cleared + 1, "killing the boss counts as a cleared checkpoint")
+		_check(r.points - before >= float(BKRun.BOSS_BONUS), "clearing a boss pays the bonus (%.0f)" % (r.points - before))
+	var c := BKRun.new("classic", "ak47")
+	for i in 2000:
+		c.move = Vector2(0, 1)
+		if c.state == "pick" or c.state == "shop" or c.state == "pause":
+			c.close_panel()
+		c.update(0.05)
+		if c.state == "over":
+			break
+		if c.front >= 2 * BKRun.BOSS_EVERY:
+			break
+	var classic_boss := false
+	for e in c.enemies:
+		if e.get("boss", false):
+			classic_boss = true
+	_check(not classic_boss and c.bosses_cleared == 0, "classic has no checkpoint bosses")

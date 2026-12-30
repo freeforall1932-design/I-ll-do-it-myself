@@ -5,7 +5,7 @@ extends RefCounted
 
 const CONFIG := {
 	"classic": {"name": "Classic Horde", "events": false, "skill_cards": false, "boss_checkpoints": false, "save": "classic"},
-	"trail": {"name": "Forest Trail", "events": true, "skill_cards": true, "boss_checkpoints": false, "save": "trail"},
+	"trail": {"name": "Forest Trail", "events": true, "skill_cards": true, "boss_checkpoints": true, "save": "trail"},
 }
 
 

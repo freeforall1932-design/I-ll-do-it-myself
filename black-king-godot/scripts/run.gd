@@ -49,6 +49,10 @@ var combo: int = 1
 var combo_t: float = 0.0
 var events: Array = []
 var next_event: int = 9
+const BOSS_EVERY := 12          # rows between Forest Trail checkpoints
+const BOSS_BONUS := 400         # points per boss, times stage
+var next_boss: int = BOSS_EVERY
+var bosses_cleared: int = 0
 var near_shop: Dictionary = {}
 var msg: String = "Keep walking. Don't stop."
 var msg_t: float = 3.0
@@ -371,8 +375,31 @@ func _damage_enemy(e: Dictionary, dmg: int) -> void:
 		_kill(e)
 
 
+func _spawn_boss() -> void:
+	var row: int = top_row()
+	var free: Array = []
+	for x in BKData.COLS:
+		if not _occupied(x, row):
+			free.append(x)
+	if free.is_empty():
+		return
+	next_id += 1
+	var b := _make_enemy("queen", free[randi() % free.size()], row)
+	b["hp"] = 20 + 4 * stage()
+	b["boss"] = true
+	b["interval"] = float(b["interval"]) * 1.5
+	b["timer"] = float(b["interval"])
+	enemies.append(b)
+	flash("Checkpoint: a queen approaches", 2.0)
+
+
 func _kill(e: Dictionary) -> void:
 	enemies.erase(e)
+	if e.get("boss", false):
+		bosses_cleared += 1
+		points += float(BOSS_BONUS * stage())
+		scrap += 10
+		flash("Checkpoint cleared +%d" % (BOSS_BONUS * stage()), 2.0)
 	var v: int = int(BKData.ENEMY[e["kind"]]["value"])
 	kills += 1
 	streak += 1
@@ -552,6 +579,11 @@ func update(dt: float) -> void:
 		if reload_t <= 0.0:
 			reload_t = 0.0
 			_finish_reload()
+
+	# Forest Trail checkpoints: a boss piece appears on the far row every BOSS_EVERY rows.
+	if cfg.get("boss_checkpoints", false) and front >= next_boss:
+		_spawn_boss()
+		next_boss += BOSS_EVERY
 
 	# Pieces keep coming, faster as stages climb
 	spawn_t -= dt

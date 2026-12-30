@@ -12,3 +12,7 @@ artifacts/
 
 # Exported game builds (browser, Windows, Linux); large, not in git
 builds/
+
+# Shotgun King port: game files and cloned engine stay local (copyrighted data, nested repo)
+shotgun-king/game-files/
+shotgun-king/engine/

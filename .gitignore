@@ -1,1 +1,5 @@
 shotgun-king-sequel/assets/reference/
+
+# Python caches for native build
+__pycache__/
+*.pyc

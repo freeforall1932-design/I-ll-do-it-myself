@@ -1,0 +1,135 @@
+# Generated from black-king-sequel/js/sprites.js (SHAPES + PALETTES). Do not hand-edit.
+SHAPES = {
+    'pawn': [
+        '................',
+        '......oooo......',
+        '.....ohbbho.....',
+        '.....obbbbo.....',
+        '.....osbbso.....',
+        '......oooo......',
+        '.....obbbbo.....',
+        '....obbbbbbo....',
+        '...obhbbbbhbo...',
+        '..obbbbbbbbbbo..',
+        '..osbbbbbbbbs...',
+        '..osssssssssso..',
+        '....oooooooo....',
+        '................',
+        '................',
+        '................'
+    ],
+    'rook': [
+        '................',
+        '...oo..oo..oo...',
+        '...ob..ob..ob...',
+        '...ob..ob..ob...',
+        '...obbbbbbbbo...',
+        '...ohbbbbbbho...',
+        '....obbbbbbo....',
+        '....obbbbbbo....',
+        '....obbbbbbo....',
+        '...obbbbbbbbo...',
+        '..obhbbbbbbhbo..',
+        '..osbbbbbbbbs...',
+        '..osssssssssso..',
+        '....oooooooo....',
+        '................',
+        '................'
+    ],
+    'knight': [
+        '................',
+        '.........oooo...',
+        '........ohbbo...',
+        '.......ohbbbo...',
+        '......ohbbbo....',
+        '.....ohbbbo.....',
+        '....obbbbo......',
+        '...obhbbbo......',
+        '..obbbbbbo......',
+        '..obbbbbbo......',
+        '..osbbbbbo......',
+        '...osbbbo.......',
+        '....ooooo.......',
+        '..ooooooooo.....',
+        '................',
+        '................'
+    ],
+    'bishop': [
+        '................',
+        '.......oo.......',
+        '......ohbo......',
+        '.....ohbbho.....',
+        '.....obbbbo.....',
+        '.....obbbbo.....',
+        '.....obbbbo.....',
+        '....obbbbbbo....',
+        '...obhbbbbhbo...',
+        '..obbbbbbbbbbo..',
+        '..osbbbbbbbbs...',
+        '..osssssssssso..',
+        '....oooooooo....',
+        '................',
+        '................',
+        '................'
+    ],
+    'queen': [
+        '................',
+        '...oo.oo.oo.oo..',
+        '...ob.ob.ob.ob..',
+        '...obbbbbbbbbbo.',
+        '....ohbbbbbbho..',
+        '....obbbbbbbbo..',
+        '.....obbbbbbo...',
+        '....obbbbbbbbo..',
+        '...obhbbbbbbhbo.',
+        '..obbbbbbbbbbbbo',
+        '..osbbbbbbbbbbs.',
+        '..osssssssssssso',
+        '....ooooooooooo.',
+        '................',
+        '................',
+        '................'
+    ],
+    'king': [
+        '................',
+        '.......oo.......',
+        '.......ob.......',
+        '......ooboo.....',
+        '......obbbbo....',
+        '.....ohbbbbho...',
+        '.....obbbbbbo...',
+        '....obbbbbbbbo..',
+        '...obhbbbbbbhbo.',
+        '..obbbbbbbbbbbbo',
+        '..osbbbbbbbbbbs.',
+        '..osssssssssssso',
+        '....ooooooooooo.',
+        '................',
+        '................',
+        '................'
+    ]
+}
+
+PALETTES = {
+    'white': {
+        'o': '#24212b',
+        'b': '#f2ecdc',
+        'h': '#ffffff',
+        's': '#b8ae97',
+        'a': '#d6a13a'
+    },
+    'black': {
+        'o': '#0b0910',
+        'b': '#3a2d44',
+        'h': '#685474',
+        's': '#231a2b',
+        'a': '#ff4655'
+    },
+    'hurt': {
+        'o': '#2a0b10',
+        'b': '#ff8a7a',
+        'h': '#fff0e6',
+        's': '#c33b3b',
+        'a': '#ffd34a'
+    }
+}

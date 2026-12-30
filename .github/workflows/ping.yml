@@ -1,0 +1,11 @@
+name: ping
+on:
+  push:
+    branches: [ "arena/b1a05b53-i-ll-do-it-myself" ]
+    paths: [ ".github/workflows/ping.yml" ]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "hello from runner $(uname -a)"

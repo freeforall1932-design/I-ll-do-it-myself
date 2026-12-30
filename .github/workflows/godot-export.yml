@@ -46,8 +46,16 @@ jobs:
 
       - name: Run tests
         run: |
-          "$GODOT" --headless --path . -s res://tests/test_rules.gd | tail -3
-          "$GODOT" --headless --path . -s res://tests/smoke_sim.gd | tail -1
+          set -euo pipefail
+          rules="$("$GODOT" --headless --path . -s res://tests/test_rules.gd 2>&1)"
+          echo "$rules" | grep -E "passed|FAIL" || true
+          echo "$rules" | grep -q "failed 0"
+          smoke="$("$GODOT" --headless --path . -s res://tests/smoke_sim.gd 2>&1)"
+          echo "$smoke" | tail -1
+          echo "$smoke" | grep -q "smoke failures: 0"
+          draw="$("$GODOT" --headless --path . -s res://tests/smoke_draw.gd 2>&1)"
+          echo "$draw" | grep "draw smoke" 
+          ! echo "$draw" | grep -q "SCRIPT ERROR"
 
       - name: Export Web
         run: |

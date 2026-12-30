@@ -1,0 +1,47 @@
+name: shotgun-runtime
+
+# Builds the Sugar runtime from Monk1mmmmm/shotgunking-psp on a GitHub runner, where apt works.
+# The game files are NOT in this repo and not in this workflow. Run the extractor on your own copy.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ENGINE_REPO: https://github.com/Monk1mmmmm/shotgunking-psp.git
+  ENGINE_SHA: 86f74b70304035e6eb17949d9501e1ae3345df6c
+
+jobs:
+  build-headless:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential zlib1g-dev libpng-dev libfreetype-dev python3
+
+      - name: Fetch pinned engine source
+        run: |
+          git clone "$ENGINE_REPO" engine
+          git -C engine checkout "$ENGINE_SHA"
+          git -C engine rev-parse HEAD
+
+      - name: Configure and build headless runtime
+        run: |
+          cmake -S engine/runtime -B engine/build/pc -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build/pc -j"$(nproc)"
+
+      - name: Check binary runs
+        run: |
+          ls -la engine/build/pc/sugar_headless
+          engine/build/pc/sugar_headless --help 2>&1 | head -20 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sugar-headless-linux
+          path: engine/build/pc/sugar_headless
+          if-no-files-found: error

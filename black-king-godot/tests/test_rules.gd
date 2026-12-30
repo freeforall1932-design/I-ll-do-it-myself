@@ -24,6 +24,7 @@ func _initialize() -> void:
 	test_cabin_and_shop()
 	test_no_forced_scroll()
 	test_modes_and_cards()
+	test_board_invariants()
 	print("passed %d, failed %d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -154,3 +155,51 @@ func test_modes_and_cards() -> void:
 	var r4 := BKRun.new("classic", "ak47")
 	r4.open_pick({"used": false})
 	_check(r4.choices[2]["action"] == "part", "classic cabin offers a part, not cards")
+
+
+func test_board_invariants() -> void:
+	# Long random run on the 12-column board: King and horde must stay in bounds,
+	# no two pieces may share a tile, and no piece may sit behind the rear edge.
+	seed(12345)
+	var bad_x := 0
+	var bad_row := 0
+	var overlap := 0
+	var bad_king := 0
+	var spawned_cols := {}
+	var steps_run := 0
+	for ep in 6:
+		var mode: String = ["classic", "trail"][ep % 2]
+		var r := BKRun.new(mode, "ak47")
+		r.firing = true
+		for step in 4000:
+			if step % 90 == 0:
+				r.move = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
+			if r.state == "over":
+				break
+			if r.state == "pick":
+				r.choose(0)
+			elif r.state != "play":
+				r.close_panel()
+			r.update(0.05)
+			steps_run += 1
+			if r.px < 0.5 or r.px > float(BKData.COLS) - 0.5:
+				bad_king += 1
+			var seen := {}
+			for e in r.enemies:
+				if e["dead"]:
+					continue
+				spawned_cols[e["x"]] = true
+				if int(e["x"]) < 0 or int(e["x"]) >= BKData.COLS:
+					bad_x += 1
+				if int(e["z"]) < r.back_edge() or int(e["z"]) > r.top_row():
+					bad_row += 1
+				var key := "%d,%d" % [e["x"], e["z"]]
+				if seen.has(key):
+					overlap += 1
+				seen[key] = true
+	_check(steps_run > 2000, "invariant run covered %d steps" % steps_run)
+	_check(bad_king == 0, "King stays on the 12 columns (%d bad steps)" % bad_king)
+	_check(bad_x == 0, "horde never leaves the 12 columns (%d bad)" % bad_x)
+	_check(bad_row == 0, "horde stays inside the row window (%d bad)" % bad_row)
+	_check(overlap == 0, "no two pieces share a tile (%d overlaps)" % overlap)
+	_check(spawned_cols.size() == BKData.COLS, "horde spawns use all 12 columns (%d seen)" % spawned_cols.size())

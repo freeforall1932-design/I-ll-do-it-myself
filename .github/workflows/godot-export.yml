@@ -41,7 +41,8 @@ jobs:
           echo "GODOT=$HOME/godot-bin" >> "$GITHUB_ENV"
 
       - name: Import project
-        run: "$GODOT" --headless --path . --import || true
+        run: |
+          "$GODOT" --headless --path . --import || true
 
       - name: Run tests
         run: |

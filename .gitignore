@@ -3,3 +3,9 @@ shotgun-king-sequel/assets/reference/
 # Python caches for native build
 __pycache__/
 *.pyc
+
+# Local-only game data (never commit): Drive downloads, unpacked game, PSP-tool output
+google_drive/
+game/
+extracted/
+artifacts/

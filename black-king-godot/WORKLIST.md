@@ -16,17 +16,24 @@ Status key: [x] done · [~] partly done · [ ] not started
 - [x] Mode config with separate save keys (`scripts/modes.gd`)
 - [x] Skill cards: 5 boons + 3 drawbacks, offered as pairs (`scripts/cards.gd`)
 - [x] Board invariant tests on random long runs (`tests/test_rules.gd`)
-- [~] Presentation and input (`scripts/main.gd`): keyboard works; touch controls not yet checked
-- [~] Cards in the UI: applied in logic; `main.gd` does not show card state yet
+- [x] HUD: skill cards shown; HP and reload bars moved clear of the SHOP touch button (layout test + draw smoke)
+- [x] Separate save round-trip per mode tested (`tests/test_rules.gd`)
+- [~] Presentation and input (`scripts/main.gd`): keyboard works; touch layout checked by geometry only, not on a real device
 - [ ] Play-test feel: movement speed, spawn pace, difficulty curve
 - [ ] Score and harder levels tuned by playtest (numbers are placeholders)
 - [ ] Touch controls on a real touch device or emulated touch
 
 ## Modes
-- [~] Classic Horde: rules in place; no playtest yet
-- [~] Forest Trail: cards in place; events (abandoned cabin, Pawnbroker) exist in logic, not checked on the 12-column layout
-- [ ] Boss checkpoints (planned, not built; `modes.gd` has a flag only)
-- [ ] Separate save files verified in-game (keys exist, round-trip not tested)
+- [x] Classic Horde: rules in place (no checkpoint bosses by design)
+- [~] Forest Trail: cards in place; events (abandoned cabin, Pawnbroker) fit the 12 columns (test); not playtested
+- [x] Forest Trail boss checkpoints: every `BOSS_EVERY` rows, clearing one pays `BOSS_BONUS` (`scripts/run.gd`, test)
+
+## Export and hosting
+- [x] `export_presets.cfg`: Web (threads off), Windows Desktop (pck embedded), Linux
+- [x] `tools/export_builds.sh` (web, windows, linux, all, serve) and `docs/export-plan.md`
+- [x] `tools/serve_web_zip.sh`: unpacks a web zip into `builds/web` and serves it (`PORT`, default 8080)
+- [ ] Godot 4.8 export templates: cannot be downloaded in this sandbox; exports must run on the user's PC or a CI runner
+- [ ] Browser build played on a phone (not verified from here)
 
 ## Assets
 - [x] 18 piece sprites exported (`assets/pieces/`)
@@ -36,12 +43,21 @@ Status key: [x] done · [~] partly done · [ ] not started
 ## Reference material (local only, not in git)
 - [x] Original game unpacked to `extracted/` (git-ignored)
 - [x] Rules spec v0.2 (`docs/rules-spec.md`) written from the unpacked Lua
-- [ ] Re-check spec against source for any rule not yet covered (boss checkpoints, events)
+- [ ] Re-check spec against source for any rule not yet covered (events in detail)
 
 ## Mod (Shotgun King, Lua)
 - [x] Imported `sk-rework` Build 9 source into `shotgun-king-anew-mod/`
 - [ ] Mod is a Lua mod for the original game; it is not connected to the Godot demo
 - [ ] Mod live run pending (per the mod's own README)
+
+## Shotgun King port (separate folder: `shotgun-king/`)
+- [x] Game files extracted from the user's Drive `game.7z` into `shotgun-king/game-files/` (git-ignored)
+- [x] Engine cloned into `shotgun-king/engine/` (git-ignored nested repo, `Monk1mmmmm/shotgunking-psp`, pinned `86f74b7`)
+- [x] `prepare_game.py` ran: 279 files unpacked, API census written
+- [x] Headless runtime builds on GitHub Actions (`shotgun-runtime.yml`, job `build-headless`, green)
+- [ ] Windows desktop runtime (`build-windows` job): failing; log not readable from the sandbox, cause not confirmed
+- [ ] Running the port on a real game copy (needs the user's files on a PC or a private repo for CI)
+- [ ] Ghidra function mapping (not started)
 
 ## Tooling
 - [x] Headless Godot build script (`tools/build_godot_headless.sh`); not run end to end here

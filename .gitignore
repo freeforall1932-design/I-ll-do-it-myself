@@ -9,3 +9,6 @@ google_drive/
 game/
 extracted/
 artifacts/
+
+# Exported game builds (browser, Windows, Linux); large, not in git
+builds/

@@ -15,3 +15,8 @@ Rows: the board keeps 6 rows behind the furthest row reached and 7 ahead. Nothin
 ## Verification status
 
 Built Godot 4.8 editor from source (headless Linux build: no X11/audio/GL) and verified: project imports, the main scene loads without script errors, all 24 rule tests pass, and the smoke simulation runs in both modes. Windowed play and visuals are not yet checked on a real display.
+
+## Rebuilding the headless Godot editor (sandbox only)
+
+`tools/build_godot_headless.sh` rebuilds the Godot 4.8 editor from source with no display. It takes about 1.5 hours and needs swap space on a 4 GB machine. Then run:
+`$WORK/godot-4.8-stable/bin/godot.linuxbsd.editor.x86_64 --headless --path . --import` and the test commands above.

@@ -81,6 +81,10 @@ jobs:
 
       - name: Configure and build desktop runtime (SDL3 window)
         run: |
+          # Lua 5.2 LUA_USE_POSIX calls mkstemp, which MinGW lacks. The engine CMake only skips it for PSP,
+          # so skip it for Windows too (Windows builds use the non-POSIX os/io paths).
+          sed -i 's/^if(NOT PSP)$/if(NOT PSP AND NOT WIN32)/' engine/runtime/CMakeLists.txt
+          grep -n 'NOT WIN32' engine/runtime/CMakeLists.txt
           cmake -S engine/runtime -B engine/build/win -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build engine/build/win -j"$(nproc)"
 

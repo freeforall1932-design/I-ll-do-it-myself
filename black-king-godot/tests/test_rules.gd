@@ -26,6 +26,8 @@ func _initialize() -> void:
 	test_modes_and_cards()
 	test_board_invariants()
 	test_hud_touch_layout()
+	test_separate_saves()
+	test_trail_events_fit_board()
 	print("passed %d, failed %d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -236,3 +238,64 @@ func test_hud_touch_layout() -> void:
 	var slots: int = BKRun.new("classic", "ak47").slots.size()
 	var parts_bottom: float = 26.0 + 22.0 * 12.0 + 6.0 + 18.0 + 16.0 * float(slots)
 	_check(parts_bottom <= M.CARDS_Y, "parts list (%d slots) ends above the card line" % slots)
+
+
+func test_separate_saves() -> void:
+	# Each mode has its own save file; writing one must not change the other.
+	var M = load("res://scripts/main.gd").new()
+	var pc: String = M.SAVE_PATH % "classic"
+	var pt: String = M.SAVE_PATH % "trail"
+	_check(pc != pt, "classic and trail use different save files")
+	for p in [pc, pt]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	M.best["classic"] = {"best_score": 1234, "best_rows": 20, "runs": 0}
+	M.best["trail"] = {"best_score": 99, "best_rows": 3, "runs": 0}
+	M._save_best("classic")
+	M._save_best("trail")
+	var c: Dictionary = M._load_save("classic")
+	var t: Dictionary = M._load_save("trail")
+	_check(int(c["best_score"]) == 1234 and int(c["runs"]) == 1, "classic save round-trips")
+	_check(int(t["best_score"]) == 99 and int(t["runs"]) == 1, "trail save round-trips")
+	M.best["classic"] = {"best_score": 5, "best_rows": 1, "runs": 0}
+	M._save_best("classic")
+	t = M._load_save("trail")
+	_check(int(t["best_score"]) == 99, "writing classic leaves the trail save alone")
+	for p in [pc, pt]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	M.free()
+
+
+func test_trail_events_fit_board() -> void:
+	# Forest Trail events (cabins and shops) must fit the 12 columns and open when the King reaches them.
+	seed(777)
+	var r := BKRun.new("trail", "ak47")
+	var out_of_bounds := 0
+	var cabin_opened := false
+	var shop_seen := false
+	for i in 1500:
+		r.move = Vector2(0, 1)              # walk forward through the rows
+		if r.state == "pick":
+			r.choose(0)
+		elif r.state != "play":
+			r.close_panel()
+		r.update(0.05)
+		for ev in r.events:
+			if int(ev["x"]) < 0 or int(ev["x"]) + int(ev["w"]) > BKData.COLS:
+				out_of_bounds += 1
+			if ev["kind"] == "shop":
+				shop_seen = true
+		if not cabin_opened:
+			for ev in r.events:
+				if ev["kind"] == "cabin" and not ev["used"] and int(ev["z"]) >= r.back_edge() and int(ev["z"]) + 1 <= r.top_row():
+					r.px = float(ev["x"]) + 0.5
+					r.pz = float(ev["z"]) + 0.5
+					r.last_row = int(floor(r.pz))
+					r._check_events()
+					if r.state == "pick":
+						cabin_opened = true
+					break
+	_check(out_of_bounds == 0, "events stay inside the 12 columns (%d bad)" % out_of_bounds)
+	_check(cabin_opened, "stepping onto a cabin opens its pick panel")
+	_check(shop_seen, "Pawnbroker shops are placed on the trail")

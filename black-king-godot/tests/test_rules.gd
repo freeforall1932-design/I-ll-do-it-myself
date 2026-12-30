@@ -25,6 +25,7 @@ func _initialize() -> void:
 	test_no_forced_scroll()
 	test_modes_and_cards()
 	test_board_invariants()
+	test_hud_touch_layout()
 	print("passed %d, failed %d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -203,3 +204,35 @@ func test_board_invariants() -> void:
 	_check(bad_row == 0, "horde stays inside the row window (%d bad)" % bad_row)
 	_check(overlap == 0, "no two pieces share a tile (%d overlaps)" % overlap)
 	_check(spawned_cols.size() == BKData.COLS, "horde spawns use all 12 columns (%d seen)" % spawned_cols.size())
+
+
+func test_hud_touch_layout() -> void:
+	# Touch buttons and HUD text must not overlap, and everything must stay on screen.
+	var M = load("res://scripts/main.gd")
+	var touch := {"fire": M.BTN_FIRE, "melee": M.BTN_MELEE, "reload": M.BTN_RELOAD, "interact": M.BTN_INTERACT, "pad": M.JOY_RECT}
+	var overlaps := []
+	var keys := touch.keys()
+	for i in keys.size():
+		for j in range(i + 1, keys.size()):
+			if touch[keys[i]].intersects(touch[keys[j]]):
+				overlaps.append("%s/%s" % [keys[i], keys[j]])
+	_check(overlaps.is_empty(), "touch controls do not overlap each other %s" % str(overlaps))
+	var on_screen := true
+	for k in keys:
+		var r: Rect2 = touch[k]
+		if r.position.x < 0 or r.position.y < 0 or r.end.x > 928 or r.end.y > 704:
+			on_screen = false
+	_check(on_screen, "touch controls stay on the 928x704 screen")
+	var hud_hits := []
+	var hp: Rect2 = M.HP_BAR
+	var cards_line := Rect2(M.HUD_X, M.CARDS_Y - 12.0, 190.0, 14.0)
+	var reload: Rect2 = M.RELOAD_BAR
+	for k in keys:
+		if hp.intersects(touch[k]): hud_hits.append("hp/" + k)
+		if cards_line.intersects(touch[k]): hud_hits.append("cards/" + k)
+		if reload.intersects(touch[k]): hud_hits.append("reload/" + k)
+	_check(hud_hits.is_empty(), "HUD bars and card line stay clear of touch controls %s" % str(hud_hits))
+	# The parts list is the tallest HUD block before the card line.
+	var slots: int = BKRun.new("classic", "ak47").slots.size()
+	var parts_bottom: float = 26.0 + 22.0 * 12.0 + 6.0 + 18.0 + 16.0 * float(slots)
+	_check(parts_bottom <= M.CARDS_Y, "parts list (%d slots) ends above the card line" % slots)

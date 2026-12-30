@@ -26,6 +26,9 @@ const BTN_MELEE := Rect2(760, 548, 70, 56)
 const BTN_RELOAD := Rect2(840, 548, 70, 56)
 const BTN_INTERACT := Rect2(760, 612, 150, 60)
 const JOY_RECT := Rect2(0, 470, 320, 234)
+const HP_BAR := Rect2(HUD_X, 6, 180, 8)
+const RELOAD_BAR := Rect2(400, 640, 200, 10)
+const CARDS_Y := 430.0
 
 
 func _ready() -> void:
@@ -430,11 +433,15 @@ func _draw_hud() -> void:
 	if run.msg_t > 0.0:
 		draw_string(font, Vector2(20, 26), run.msg, HORIZONTAL_ALIGNMENT_LEFT, 680, 18, Color(1, 0.95, 0.7))
 	if run.reload_t > 0.0:
-		draw_rect(Rect2(300, 640, 200, 10), Color(0.2, 0.2, 0.2))
-		draw_rect(Rect2(300, 640, 200 * (1.0 - run.reload_t / run.reload_max), 10), Color(0.8, 0.7, 0.3))
-	# HP bar
-	draw_rect(Rect2(HUD_X, 668, 180, 10), Color(0.25, 0.1, 0.1))
-	draw_rect(Rect2(HUD_X, 668, 180.0 * float(run.hp) / float(run.max_hp), 10), Color(0.8, 0.2, 0.2))
+		draw_rect(RELOAD_BAR, Color(0.2, 0.2, 0.2))
+		draw_rect(Rect2(RELOAD_BAR.position, Vector2(RELOAD_BAR.size.x * (1.0 - run.reload_t / run.reload_max), RELOAD_BAR.size.y)), Color(0.8, 0.7, 0.3))
+	# HP bar sits at the top of the HUD, clear of the touch buttons
+	draw_rect(HP_BAR, Color(0.25, 0.1, 0.1))
+	draw_rect(Rect2(HP_BAR.position, Vector2(HP_BAR.size.x * float(run.hp) / float(run.max_hp), HP_BAR.size.y)), Color(0.8, 0.2, 0.2))
+	# Skill cards taken this run (Forest Trail): count and the latest card, one line
+	if not run.cards.is_empty():
+		var last: String = String(run.cards[run.cards.size() - 1]["name"])
+		draw_string(font, Vector2(HUD_X, CARDS_Y), "Cards %d: %s" % [run.cards.size(), last], HORIZONTAL_ALIGNMENT_LEFT, 190, 12, Color(0.8, 0.8, 0.75))
 
 
 func _draw_touch() -> void:

@@ -1,0 +1,74 @@
+name: Godot export (public build)
+
+# Builds the browser (Web) and Windows (.exe) versions of Black King: Sequel.
+# Runs only public-safe content: original PUNKCAKE art and audio are git-ignored
+# and never exist on the runner, so the build uses our own placeholder art.
+# Output is an artifact you can download from the run page.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "arena/b1a05b53-i-ll-do-it-myself" ]
+    paths:
+      - "black-king-godot/**"
+      - ".github/workflows/godot-export.yml"
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: black-king-godot
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 and export templates
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o godot.zip "${base}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv Godot_v${GODOT_VERSION}_linux.x86_64 "$HOME/godot-bin"
+          chmod +x "$HOME/godot-bin"
+          curl -fsSL -o templates.tpz "${base}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          tdir="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$tdir"
+          unzip -q -j templates.tpz 'templates/*' -d "$tdir"
+          ls "$tdir" | head -50
+          echo "GODOT=$HOME/godot-bin" >> "$GITHUB_ENV"
+
+      - name: Import project
+        run: "$GODOT" --headless --path . --import || true
+
+      - name: Run tests
+        run: |
+          "$GODOT" --headless --path . -s res://tests/test_rules.gd | tail -3
+          "$GODOT" --headless --path . -s res://tests/smoke_sim.gd | tail -1
+
+      - name: Export Web
+        run: |
+          mkdir -p ../builds/web
+          "$GODOT" --headless --path . --export-release "Web" ../builds/web/index.html
+
+      - name: Export Windows
+        run: |
+          mkdir -p ../builds/windows
+          "$GODOT" --headless --path . --export-release "Windows Desktop" ../builds/windows/BlackKingSequel.exe
+
+      - name: Package
+        run: |
+          cd ../builds
+          (cd web && zip -qr ../BlackKingSequel-web.zip .)
+          (cd windows && zip -q ../BlackKingSequel-windows.zip BlackKingSequel.exe)
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: black-king-sequel-builds
+          path: |
+            builds/BlackKingSequel-web.zip
+            builds/BlackKingSequel-windows.zip
+          retention-days: 30

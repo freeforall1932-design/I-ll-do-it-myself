@@ -1,3 +1,6 @@
 # Godot editor/cache output (regenerated on open)
 .godot/
 *.import
+
+# PUNKCAKE original art and audio (copied from the local extraction). Never commit.
+assets/original/

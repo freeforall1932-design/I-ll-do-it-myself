@@ -23,6 +23,7 @@ func _initialize() -> void:
 	test_melee()
 	test_cabin_and_shop()
 	test_no_forced_scroll()
+	test_modes_and_cards()
 	print("passed %d, failed %d" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -117,3 +118,39 @@ func test_no_forced_scroll() -> void:
 	for i in 60:
 		r.update(0.1)
 	_check(absf(r.pz - before) < 0.0001, "standing still: no forward drift")
+
+
+func test_modes_and_cards() -> void:
+	var c := BKModes.config("classic")
+	_check(not c["events"] and not c["skill_cards"], "classic has no events or skill cards")
+	var t := BKModes.config("trail")
+	_check(t["events"] and t["skill_cards"], "trail has events and skill cards")
+	_check(BKModes.config("nope")["name"] == "Classic Horde", "unknown mode falls back to classic")
+
+	var r := BKRun.new("trail", "ak47")
+	var hp0 := r.max_hp
+	var base_reload := float(r.stats()["reload"])
+	BKCards.apply(r, BKCards.BOONS[0])          # Steady Hand: crit +0.10
+	_check(absf(float(r.stats()["crit"]) - 0.10) < 0.0001, "boon card changes crit")
+	BKCards.apply(r, BKCards.BOONS[1])          # Quick Hands: reload -0.4
+	_check(absf(float(r.stats()["reload"]) - maxf(0.4, base_reload - 0.4)) < 0.0001, "reload card shortens reload, floor 0.4")
+	BKCards.apply(r, BKCards.BOONS[4])          # Tough Coat: +2 max hp
+	_check(r.max_hp == hp0 + 2 and r.hp == r.max_hp, "max hp card raises max and current hp")
+
+	var r2 := BKRun.new("trail", "ak47")
+	BKCards.apply(r2, BKCards.DRAWBACKS[0])      # Swarm Call: spawn x0.85
+	_check(absf(float(r2.enemy_mods["spawn_mult"]) - 0.85) < 0.0001, "drawback changes horde spawn")
+	BKCards.apply(r2, BKCards.DRAWBACKS[1])      # Hardened Ranks: +1 hp
+	r2.enemies.clear()
+	r2._make_enemy("pawn", 0, 3)
+	_check(int(r2._make_enemy("pawn", 0, 3)["hp"]) >= 3, "drawback adds horde hit points")
+
+	var r3 := BKRun.new("trail", "ak47")
+	r3.open_pick({"used": false})
+	_check(r3.choices.size() == 3 and r3.choices[2]["action"] == "pair", "trail cabin offers a card pair")
+	r3.choose(2)
+	_check(r3.cards.size() == 2, "pair applies boon and drawback")
+
+	var r4 := BKRun.new("classic", "ak47")
+	r4.open_pick({"used": false})
+	_check(r4.choices[2]["action"] == "part", "classic cabin offers a part, not cards")

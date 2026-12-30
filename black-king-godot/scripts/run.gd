@@ -7,6 +7,9 @@ extends RefCounted
 ## is blocked, and rows that fall behind that edge are gone for good.
 
 var mode: String = "classic"
+var cfg: Dictionary = {}
+var cards: Array = []
+var enemy_mods: Dictionary = {"hp_add": 0, "interval_mult": 1.0, "spawn_mult": 1.0}
 var chassis: Dictionary
 var slots: Dictionary = {}
 var state: String = "play"          # play | pick | shop | pause | help | over
@@ -57,6 +60,7 @@ var score_saved: bool = false
 
 func _init(p_mode: String, chassis_id: String) -> void:
 	mode = p_mode
+	cfg = BKModes.config(p_mode)
 	chassis = BKData.chassis_by_id(chassis_id)
 	melee = BKData.MELEE[0]
 	mag = int(stats()["mag"])
@@ -97,8 +101,11 @@ func stats() -> Dictionary:
 		"dmg": float(c["dmg"]), "rate": float(c["rate"]), "range": float(c["range"]),
 		"mag": float(c["mag"]), "reload": float(c["reload"]), "spread": float(c["spread"]),
 		"pierce": float(c["pierce"]), "crit": float(c["crit"]), "lanes": int(c["lanes"]),
-		"penal": [],
+		"speed": 0.0, "penal": [],
 	}
+	for card in cards:
+		for key in card.get("stats", {}).keys():
+			s[key] = float(s.get(key, 0.0)) + float(card["stats"][key])
 	for slot in slots.keys():
 		var p: Dictionary = slots[slot]
 		var pen: float = relative_penalty(c["genre"], p["genres"])
@@ -164,12 +171,17 @@ func _close(text: String = "") -> void:
 
 func open_pick(ev: Dictionary) -> void:
 	ev["used"] = true
-	var p: Dictionary = BKData.PARTS[randi() % BKData.PARTS.size()]
-	_panel("pick", "Abandoned Cabin", "Pick one reward. Time is paused.", [
+	var opts: Array = [
 		_choice("Ammo cache", "+30 reserve rounds", "ammo"),
 		_choice("Scrap cache", "+25 scrap", "scrap"),
-		_choice("Part: %s" % p["name"], "%s · %s" % [p["slot"], penalty_text(p)], "part", p),
-	])
+	]
+	if cfg.get("skill_cards", false):
+		var pair: Dictionary = BKCards.random_pair()
+		opts.append(_choice("Pair: %s + %s" % [pair["boon"]["name"], pair["drawback"]["name"]], "You: %s. Horde: %s." % [BKCards.describe(pair["boon"]), BKCards.describe(pair["drawback"])], "pair", pair))
+	else:
+		var p: Dictionary = BKData.PARTS[randi() % BKData.PARTS.size()]
+		opts.append(_choice("Part: %s" % p["name"], "%s · %s" % [p["slot"], penalty_text(p)], "part", p))
+	_panel("pick", "Abandoned Cabin", "Pick one reward. Time is paused.", opts)
 
 
 func open_shop(ev: Dictionary) -> void:
@@ -231,6 +243,9 @@ func choose(index: int) -> String:
 		"part":
 			fit(c["arg"])
 			_close()
+		"pair":
+			BKCards.apply_pair(self, c["arg"])
+			_close("Pair taken")
 		"buy_part":
 			var pair: Array = c["arg"]
 			if _spend(pair[0]):
@@ -284,8 +299,8 @@ func _make_enemy(kind: String, x: int, z: int) -> Dictionary:
 	var d: Dictionary = BKData.ENEMY[kind]
 	return {
 		"kind": kind, "x": x, "z": z,
-		"hp": int(d["hp"]) + (stage() - 1) / 3,
-		"interval": float(d["interval"]) * maxf(0.6, 1.0 - 0.03 * float(stage() - 1)),
+		"hp": int(d["hp"]) + (stage() - 1) / 3 + int(enemy_mods["hp_add"]),
+		"interval": float(d["interval"]) * maxf(0.6, 1.0 - 0.03 * float(stage() - 1)) * float(enemy_mods["interval_mult"]),
 		"timer": float(d["interval"]) * randf_range(0.6, 1.4),
 		"atk": 0.0, "flash": 0.0, "dead": false, "id": next_id,
 	}
@@ -458,7 +473,7 @@ func _hurt(n: int) -> void:
 
 # ---------- events (Forest Trail) ----------
 func _update_events() -> void:
-	if mode != "trail":
+	if not cfg.get("events", false):
 		return
 	while top_row() >= next_event:
 		var x: int = randi() % (BKData.COLS - 1)
@@ -512,8 +527,9 @@ func update(dt: float) -> void:
 	# Movement at the player's pace. Nothing scrolls the board forward.
 	if move.length() > 0.0:
 		var v: Vector2 = move.normalized()
-		px += v.x * 3.6 * dt
-		pz += v.y * 3.0 * dt
+		var sp: float = 1.0 + float(stats()["speed"])
+		px += v.x * 3.6 * sp * dt
+		pz += v.y * 3.0 * sp * dt
 		facing = atan2(v.y, v.x)
 	px = clampf(px, 0.5, float(BKData.COLS) - 0.5)
 
@@ -542,7 +558,7 @@ func update(dt: float) -> void:
 	if spawn_t <= 0.0:
 		if enemies.size() < 10 + stage() * 2:
 			_spawn()
-		spawn_t = maxf(0.7, 2.4 - 0.2 * float(stage())) * randf_range(0.8, 1.2)
+		spawn_t = maxf(0.7, 2.4 - 0.2 * float(stage())) * randf_range(0.8, 1.2) * float(enemy_mods["spawn_mult"])
 
 	var kx: int = int(floor(px))
 	var kz: int = int(floor(pz))

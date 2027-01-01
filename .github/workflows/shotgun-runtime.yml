@@ -85,7 +85,9 @@ jobs:
           # so skip it for Windows too (Windows builds use the non-POSIX os/io paths).
           sed -i 's/^if(NOT PSP)$/if(NOT PSP AND NOT WIN32)/' engine/runtime/CMakeLists.txt
           grep -n 'NOT WIN32' engine/runtime/CMakeLists.txt
-          cmake -S engine/runtime -B engine/build/win -G Ninja -DCMAKE_BUILD_TYPE=Release
+          # MinGW mkdir() takes one argument; the runtime passes a mode. Force-include a shim (repo: shotgun-king/ci).
+          cmake -S engine/runtime -B engine/build/win -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_C_FLAGS=-include $GITHUB_WORKSPACE/shotgun-king/ci/win_compat.h"
           cmake --build engine/build/win -j"$(nproc)"
 
       - name: Collect runnable folder

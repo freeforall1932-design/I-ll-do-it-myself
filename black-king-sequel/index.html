@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Black King: Sequel — Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="crown">♚</span>
+        <div><div class="title">BLACK KING</div><div class="sub">SEQUEL · DEMO</div></div>
+      </div>
+      <div class="topstats">
+        <div class="stat"><span class="lbl">HP</span><span id="hp" class="val hearts">♥♥♥♥♥♥♥♥♥♥</span></div>
+        <div class="stat"><span class="lbl">AMMO</span><span id="ammo" class="val">—</span></div>
+        <div class="stat"><span class="lbl">SCRAP</span><span id="scrap" class="val">0</span></div>
+        <div class="stat"><span class="lbl">STAGE</span><span id="stage" class="val">1</span></div>
+        <div class="stat"><span class="lbl">SCORE</span><span id="score" class="val gold">0</span></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-col">
+        <div class="frame">
+          <canvas id="board" width="480" height="560"></canvas>
+          <div id="overlay" class="overlay"></div>
+        </div>
+        <div id="msg" class="msg"></div>
+
+        <div class="touch">
+          <div class="dpad">
+            <span></span><button class="pad" data-key="w">▲</button><span></span>
+            <button class="pad" data-key="a">◀</button><span class="core">♚</span><button class="pad" data-key="d">▶</button>
+            <span></span><button class="pad" data-key="s">▼</button><span></span>
+          </div>
+          <div class="actions">
+            <button id="btn-fire" class="act fire">FIRE</button>
+            <button id="btn-reload" class="act">RELOAD</button>
+            <button id="btn-melee" class="act">MELEE</button>
+            <button id="btn-interact" class="act">E</button>
+            <button id="btn-pause" class="act">II</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="panel">
+          <div class="panel-head">MODE</div>
+          <div class="row"><span>Mode</span><b id="mode">—</b></div>
+          <div class="row"><span>Distance</span><b id="dist">0</b></div>
+          <div class="row"><span>Combo</span><b id="combo">x1</b></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">GUN</div>
+          <div class="row"><span>Gun</span><b id="gun">—</b></div>
+          <div class="parts" id="parts">—</div>
+          <div class="row"><span>Melee</span><b id="melee">—</b></div>
+        </div>
+        <div class="panel keys">
+          <div class="panel-head">CONTROLS</div>
+          <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd> move</div>
+          <div><kbd>Mouse</kbd> aim · <kbd>Click</kbd> / <kbd>Space</kbd> fire</div>
+          <div><kbd>R</kbd> reload · <kbd>F</kbd> melee · <kbd>E</kbd> interact</div>
+          <div><kbd>Esc</kbd>/<kbd>P</kbd> pause · <kbd>H</kbd> help</div>
+          <div><kbd>1</kbd>–<kbd>4</kbd> pick in cabin / Pawnbroker</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

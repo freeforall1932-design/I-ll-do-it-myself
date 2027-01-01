@@ -1,0 +1,104 @@
+name: shotgun-runtime
+
+# Builds the Sugar runtime from Monk1mmmmm/shotgunking-psp on a GitHub runner, where apt works.
+# The game files are NOT in this repo and not in this workflow. Run the extractor on your own copy.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/b1a05b53-i-ll-do-it-myself]
+    paths: ['.github/workflows/shotgun-runtime.yml']
+
+permissions:
+  contents: read
+
+env:
+  ENGINE_REPO: https://github.com/Monk1mmmmm/shotgunking-psp.git
+  ENGINE_SHA: 86f74b70304035e6eb17949d9501e1ae3345df6c
+
+jobs:
+  build-headless:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential zlib1g-dev libpng-dev libfreetype-dev python3
+
+      - name: Fetch pinned engine source
+        run: |
+          git clone "$ENGINE_REPO" engine
+          git -C engine checkout "$ENGINE_SHA"
+          git -C engine rev-parse HEAD
+
+      - name: Configure and build headless runtime
+        run: |
+          cmake -S engine/runtime -B engine/build/pc -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build/pc -j"$(nproc)"
+
+      - name: Check binary runs
+        run: |
+          ls -la engine/build/pc/sugar_headless
+          engine/build/pc/sugar_headless --help 2>&1 | head -20 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sugar-headless-linux
+          path: engine/build/pc/sugar_headless
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-make
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-libpng
+            mingw-w64-ucrt-x86_64-freetype
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-python
+
+      - name: Fetch pinned engine source
+        run: |
+          git clone "$ENGINE_REPO" engine
+          git -C engine checkout "$ENGINE_SHA"
+          git -C engine rev-parse HEAD
+
+      - name: Configure and build desktop runtime (SDL3 window)
+        run: |
+          # Lua 5.2 LUA_USE_POSIX calls mkstemp, which MinGW lacks. The engine CMake only skips it for PSP,
+          # so skip it for Windows too (Windows builds use the non-POSIX os/io paths).
+          sed -i 's/^if(NOT PSP)$/if(NOT PSP AND NOT WIN32)/' engine/runtime/CMakeLists.txt
+          grep -n 'NOT WIN32' engine/runtime/CMakeLists.txt
+          # MinGW mkdir() takes one argument; the runtime passes a mode. Force-include a shim (repo: shotgun-king/ci).
+          cmake -S engine/runtime -B engine/build/win -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_C_FLAGS=-include $GITHUB_WORKSPACE/shotgun-king/ci/win_compat.h"
+          cmake --build engine/build/win -j"$(nproc)"
+
+      - name: Collect runnable folder
+        run: |
+          mkdir -p dist/sugar-windows
+          cp engine/build/win/sugar.exe engine/build/win/sugar_headless.exe dist/sugar-windows/
+          ldd dist/sugar-windows/sugar.exe | awk '/ucrt64/ {print $3}' | sort -u | xargs -I{} cp "{}" dist/sugar-windows/
+          ls -la dist/sugar-windows
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sugar-windows
+          path: dist/sugar-windows
+          if-no-files-found: error

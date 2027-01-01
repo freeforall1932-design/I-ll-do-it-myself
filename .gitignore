@@ -1,0 +1,18 @@
+shotgun-king-sequel/assets/reference/
+
+# Python caches for native build
+__pycache__/
+*.pyc
+
+# Local-only game data (never commit): Drive downloads, unpacked game, PSP-tool output
+google_drive/
+game/
+extracted/
+artifacts/
+
+# Exported game builds (browser, Windows, Linux); large, not in git
+builds/
+
+# Shotgun King port: game files and cloned engine stay local (copyrighted data, nested repo)
+shotgun-king/game-files/
+shotgun-king/engine/

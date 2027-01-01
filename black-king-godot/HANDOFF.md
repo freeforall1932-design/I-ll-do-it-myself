@@ -9,7 +9,7 @@
 - Spec: `docs/rules-spec.md` (v0.2). Export plan: `docs/export-plan.md`.
 - Black King web/exe output goes to `builds/` (git-ignored). Current web preview: `builds/web` served by `tools/serve_web_zip.sh`.
 - Shotgun King port: `shotgun-king/` (separate folder). `game-files/` and `engine/` are local and git-ignored. `engine/` is the cloned `Monk1mmmmm/shotgunking-psp` runtime, pinned at `86f74b7`.
-- Shotgun workflow: `.github/workflows/shotgun-runtime.yml` (jobs `build-headless` green, `build-windows` failing).
+- Shotgun workflow: `.github/workflows/shotgun-runtime.yml` (jobs `build-headless` and `build-windows` both green). Artifacts: `sugar-headless-linux`, `sugar-windows`.
 
 ## How to run the tests (Black King)
 Godot 4.8 headless editor. Not in git. Rebuild with `black-king-godot/tools/build_godot_headless.sh`, or use the compressed copy in `artifacts/` (git-ignored).
@@ -30,8 +30,8 @@ $G --headless --path black-king-godot -s res://tests/smoke_sim.gd
 
 ## Shotgun King port state
 - Game files unpacked from the user's `game.7z` (Steam install). Extractor run: 279 files, API census written.
-- Headless runtime builds on GitHub Actions (green).
-- Windows desktop build: failing. Two fixes applied (ninja, `LUA_USE_POSIX` off on Windows). The compiler error is not readable from the sandbox, because GitHub's log storage is unreachable here. The user needs to paste the red error lines from the Actions page.
+- Headless and Windows desktop runtimes build on GitHub Actions (both green). Windows fixes: ninja, `LUA_USE_POSIX` off, two-argument `mkdir` shim.
+- Not yet run on the user's game files.
 - The port has not been run on the user's game files yet.
 
 ## Known gaps
@@ -42,12 +42,11 @@ $G --headless --path black-king-godot -s res://tests/smoke_sim.gd
 - The browser build (`BlackKingSequel-web.zip`) runs on port 8090 in the workspace. The user has not confirmed it works on a phone.
 
 ## Open decisions
-- Merge of PR #2 is pending the Windows job decision (see below).
 - Release asset vs Drive upload for the compressed Godot binary (kept out of git).
 - Licensing: deferred until after the demo.
 
 ## Next steps (in order)
-1. Paste the failing Windows configure/build error from the Actions run (`shotgun-runtime`, job `build-windows`), or decide to merge with that job red.
+1. Run `sugar.exe` from the `sugar-windows` artifact on a PC, with the game folder made by `tools/prepare_game.py`.
 2. Play-test the demo with keyboard; note feel, speed, and difficulty.
 3. Check touch input on a phone with the browser build.
 4. Tune numbers in `scripts/data.gd` from the play-test.

@@ -55,7 +55,8 @@ Status key: [x] done · [~] partly done · [ ] not started
 - [x] Engine cloned into `shotgun-king/engine/` (git-ignored nested repo, `Monk1mmmmm/shotgunking-psp`, pinned `86f74b7`)
 - [x] `prepare_game.py` ran: 279 files unpacked, API census written
 - [x] Headless runtime builds on GitHub Actions (`shotgun-runtime.yml`, job `build-headless`, green)
-- [ ] Windows desktop runtime (`build-windows` job): failing; log not readable from the sandbox, cause not confirmed
+- [x] Windows desktop runtime (`build-windows` job, MSYS2 UCRT64 + SDL3): builds green; artifact `sugar-windows` (`sugar.exe`, `sugar_headless.exe`, DLLs)
+- [ ] Windows `sugar.exe` run on a real PC with the user's game files (not tested here)
 - [ ] Running the port on a real game copy (needs the user's files on a PC or a private repo for CI)
 - [ ] Ghidra function mapping (not started)
 

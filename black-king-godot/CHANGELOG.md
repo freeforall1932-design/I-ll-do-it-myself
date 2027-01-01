@@ -6,7 +6,8 @@ Update before the PR merges.
 ## Unreleased (since main 84b5bfba)
 
 ### Shotgun King port (`shotgun-king/`)
-- **c71ccdf**, **8e5bcb6**, **230f128**, **8cd4dd5** `shotgun-runtime` workflow: Windows desktop job (MSYS2 UCRT64, SDL3). Fixes so far: lowercase pacman name, ninja installed, Lua `LUA_USE_POSIX` off on Windows (MinGW has no `mkstemp`). The Windows configure/build step still fails; log not readable from the sandbox.
+- **7b9995d** `shotgun-runtime` Windows shim: `shotgun-king/ci/win_compat.h` maps the two-argument `mkdir` to `_mkdir` on MinGW. Windows job green.
+- **c71ccdf**, **8e5bcb6**, **230f128**, **8cd4dd5** `shotgun-runtime` workflow: Windows desktop job (MSYS2 UCRT64, SDL3). Fixes: lowercase pacman name, ninja installed, Lua `LUA_USE_POSIX` off on Windows (MinGW has no `mkstemp`).
 - **4529c98** Separate Shotgun King port into `shotgun-king/`; game files and nested engine clone ignored by git.
 - **088db7e** Workflow runs on push to this branch (GitHub only lists workflows on the default branch for manual runs).
 - **1043ede** `shotgun-runtime` workflow: builds the Sugar headless runtime from `Monk1mmmmm/shotgunking-psp` (pinned `86f74b7`) on an Ubuntu runner. Green on the first run.
